@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Merry Christmas Boumbim</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#1c120d;
+    font-family:'Poppins',sans-serif;
+}
+canvas{position:absolute;top:0;left:0}
+
+#name{
+    position:absolute;
+    top:8%;
+    width:100%;
+    text-align:center;
+    font-family:'Great Vibes',cursive;
+    font-size:88px;
+    color:#ffe6c9;
+    text-shadow:0 0 40px rgba(255,170,90,.9);
+    opacity:0;
+    transition:1.5s;
+    z-index:5;
+}
+
+#gift{
+    position:absolute;
+    bottom:110px;
+    left:50%;
+    transform:translateX(-50%);
+    width:120px;
+    height:120px;
+    background:linear-gradient(#b31212,#7a0b0b);
+    border-radius:14px;
+    cursor:pointer;
+    box-shadow:0 0 35px rgba(255,90,50,.9);
+    z-index:5;
+}
+#gift:before,#gift:after{
+    content:"";
+    position:absolute;
+    background:#ffd700;
+}
+#gift:before{width:18px;height:100%;left:50%;transform:translateX(-50%)}
+#gift:after{height:18px;width:100%;top:50%;transform:translateY(-50%)}
+
+#ui{
+    position:absolute;
+    bottom:20px;
+    width:100%;
+    text-align:center;
+    z-index:5;
+}
+button{
+    margin:6px;
+    padding:12px 22px;
+    border:none;
+    border-radius:30px;
+    background:linear-gradient(135deg,#ff9a4d,#ff5e62);
+    color:#fff;
+    cursor:pointer;
+    box-shadow:0 0 18px rgba(255,140,80,.6);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="c"></canvas>
+<div id="name">Boumbim</div>
+<div id="gift"></div>
+
+<div id="ui">
+    <button onclick="toggleMusic()">🎵 Music</button>
+    <button onclick="fireworks()">🎆 Fireworks</button>
+</div>
+
+<audio id="music" loop>
+    <source src="all_i_want_for_christmas.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const c=document.getElementById("c");
+const ctx=c.getContext("2d");
+
+function resize(){
+    c.width=innerWidth;
+    c.height=innerHeight;
+}
+resize(); onresize=resize;
+
+// Snow (depth)
+let snow=[];
+for(let i=0;i<180;i++){
+    snow.push({x:Math.random()*260,y:Math.random()*160,z:Math.random()*1+0.5});
+}
+
+// Dust particles
+let dust=[];
+for(let i=0;i<120;i++){
+    dust.push({x:Math.random()*c.width,y:Math.random()*c.height,a:Math.random()*0.4});
+}
+
+let fire=0, breathe=0, lights=0;
+let fw=[];
+
+function drawRoom(){
+    // Wall gradient
+    let w=ctx.createLinearGradient(0,0,0,c.height);
+    w.addColorStop(0,"#3a2419");
+    w.addColorStop(1,"#1b0f0a");
+    ctx.fillStyle=w;
+    ctx.fillRect(0,0,c.width,c.height);
+
+    // Floor perspective
+    ctx.fillStyle="#24130b";
+    ctx.beginPath();
+    ctx.moveTo(0,c.height*0.7);
+    ctx.lineTo(c.width,c.height*0.7);
+    ctx.lineTo(c.width,c.height);
+    ctx.lineTo(0,c.height);
+    ctx.fill();
+
+    // Window
+    ctx.fillStyle="#0b1f2e";
+    ctx.fillRect(80,90,280,170);
+
+    // Snow outside (parallax)
+    ctx.fillStyle="#fff";
+    snow.forEach(s=>{
+        ctx.globalAlpha=s.z;
+        ctx.fillRect(80+s.x,90+s.y,2*s.z,2*s.z);
+        s.y+=0.4*s.z;
+        if(s.y>170) s.y=0;
+    });
+    ctx.globalAlpha=1;
+
+    // Christmas tree
+    ctx.fillStyle="#0f3b1e";
+    ctx.beginPath();
+    ctx.moveTo(c.width-240,c.height*0.7);
+    ctx.lineTo(c.width-340,c.height*0.38);
+    ctx.lineTo(c.width-140,c.height*0.38);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tree lights (random flicker)
+    lights+=0.04;
+    for(let i=0;i<10;i++){
+        ctx.beginPath();
+        ctx.arc(
+            c.width-240+Math.sin(lights+i)*65,
+            c.height*0.52+i*12,
+            4+Math.random()*1.5,
+            0,Math.PI*2
+        );
+        ctx.fillStyle=`hsl(${i*36},100%,60%)`;
+        ctx.fill();
+    }
+
+    // Fireplace
+    ctx.fillStyle="#4b2b1b";
+    ctx.fillRect(c.width/2-160,c.height*0.7-130,320,130);
+
+    // Fire flicker
+    fire+=0.12;
+    let flick=55+Math.random()*8;
+    ctx.beginPath();
+    ctx.arc(c.width/2,c.height*0.7-35,flick,0,Math.PI*2);
+    ctx.fillStyle="rgba(255,130,60,.85)";
+    ctx.fill();
+
+    // Fire glow
+    let g=ctx.createRadialGradient(c.width/2,c.height*0.7-40,60,c.width/2,c.height*0.7-40,420);
+    g.addColorStop(0,"rgba(255,170,90,.45)");
+    g.addColorStop(1,"transparent");
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,c.width,c.height);
+
+    // Woman silhouette (very subtle breathing)
+    breathe+=0.02;
+    ctx.fillStyle="#120a06";
+    ctx.beginPath();
+    ctx.arc(c.width/2-260,c.height*0.7-45,34+Math.sin(breathe)*1,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillRect(c.width/2-295,c.height*0.7-5,70,70);
+
+    // Dust in air
+    dust.forEach(d=>{
+        ctx.globalAlpha=d.a;
+        ctx.fillStyle="#fff";
+        ctx.fillRect(d.x,d.y,1,1);
+        d.y-=0.05;
+        if(d.y<0) d.y=c.height;
+    });
+    ctx.globalAlpha=1;
+}
+
+function animate(){
+    ctx.clearRect(0,0,c.width,c.height);
+    drawRoom();
+
+    // Fireworks
+    fw.forEach(p=>{
+        ctx.fillStyle=`hsl(${p.h},100%,60%)`;
+        ctx.fillRect(p.x,p.y,3,3);
+        p.x+=p.vx;p.y+=p.vy;p.life--;
+    });
+    fw=fw.filter(p=>p.life>0);
+
+    requestAnimationFrame(animate);
+}
+animate();
+
+gift.onclick=()=>name.style.opacity=1;
+
+function toggleMusic(){
+    music.paused?music.play():music.pause();
+}
+
+function fireworks(){
+    for(let i=0;i<200;i++){
+        fw.push({
+            x:c.width/2,
+            y:c.height/2,
+            vx:(Math.random()-0.5)*7,
+            vy:(Math.random()-0.5)*7,
+            life:60,
+            h:Math.random()*360
+        });
+    }
+}
+</script>
+
+</body>
+</html>
